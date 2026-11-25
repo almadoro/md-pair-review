@@ -2,5 +2,6 @@
 !dist/extension.js
 !dist/preview.js
 !media/preview.css
+!media/icon.png
 !package.json
 !docs/extension.md

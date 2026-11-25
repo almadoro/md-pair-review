@@ -4,6 +4,7 @@
   "description": "Review Markdown in a preview: comment on what you read, mark what you've reviewed, and see what changed since.",
   "version": "0.1.0",
   "publisher": "almadoro",
+  "icon": "media/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/almadoro/md-review"
