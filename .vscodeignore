@@ -1,0 +1,6 @@
+**
+!dist/extension.js
+!dist/preview.js
+!media/preview.css
+!package.json
+!docs/extension.md

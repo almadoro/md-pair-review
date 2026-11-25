@@ -1,0 +1,514 @@
+:root {
+  --mr-fg: var(--vscode-foreground);
+  --mr-muted: var(--vscode-descriptionForeground);
+  --mr-border: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+  --mr-accent: var(--vscode-focusBorder, #3794ff);
+  --mr-reviewed: var(--vscode-button-background, #0078d4);
+  --mr-turn: var(--vscode-charts-purple, #b180d7);
+  --mr-changed: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
+  --mr-hl: rgba(255, 200, 0, 0.22);
+  --mr-hl-active: rgba(255, 200, 0, 0.5);
+  --mr-card: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: var(--mr-fg);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  font-size: var(--vscode-markdown-font-size, 14px);
+  line-height: var(--vscode-markdown-line-height, 1.6);
+}
+
+button {
+  font: inherit;
+  font-size: 12px;
+  color: var(--vscode-button-secondaryForeground, var(--mr-fg));
+  background: var(--vscode-button-secondaryBackground, transparent);
+  border: 1px solid var(--mr-border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.2));
+}
+button.mr-primary {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border-color: transparent;
+}
+button.mr-primary:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+button.mr-subtle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mr-muted);
+}
+
+/* ---------- toolbar */
+
+#toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 8px 16px;
+  background: var(--vscode-editor-background);
+  border-bottom: 1px solid var(--mr-border);
+  font-size: 12px;
+}
+.mr-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--mr-muted);
+}
+.mr-stat-changed {
+  color: var(--mr-changed);
+  font-weight: 600;
+}
+.mr-stat-turn {
+  color: var(--mr-turn);
+  font-weight: 600;
+}
+.mr-toolbar-actions {
+  display: flex;
+  gap: 6px;
+}
+.mr-stat-progress {
+  color: var(--mr-fg);
+}
+.mr-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: transparent;
+}
+.mr-progress-fill {
+  height: 100%;
+  background: var(--mr-reviewed);
+  opacity: 0.7;
+  transition: width 0.3s ease;
+}
+.mr-progress-done {
+  opacity: 1;
+}
+.mr-comment-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- page: gutter | content | margin */
+
+#page {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 880px) minmax(220px, 320px);
+}
+#gutter,
+#margin {
+  position: relative;
+}
+#content {
+  padding: 8px 24px 80px 4px;
+  min-width: 0;
+}
+
+/* ---------- markdown */
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 1.4em 0 0.6em;
+}
+.markdown-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--mr-border);
+}
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--mr-border);
+}
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body pre,
+.markdown-body table,
+.markdown-body blockquote {
+  margin: 0 0 0.9em;
+}
+.markdown-body a {
+  color: var(--vscode-textLink-foreground);
+  text-decoration: none;
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+.markdown-body code {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
+}
+.markdown-body pre {
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
+}
+.markdown-body pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.88em;
+}
+.markdown-body blockquote {
+  padding: 0 1em;
+  color: var(--mr-muted);
+  border-left: 4px solid var(--mr-border);
+}
+.markdown-body table {
+  border-collapse: collapse;
+}
+.markdown-body th,
+.markdown-body td {
+  padding: 4px 10px;
+  border: 1px solid var(--mr-border);
+}
+.markdown-body img {
+  max-width: 100%;
+}
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid var(--mr-border);
+}
+
+/* ---------- review state */
+
+.mr-reviewed:not(li) {
+  opacity: 0.45;
+}
+li.mr-reviewed {
+  color: color-mix(in srgb, var(--mr-fg) 45%, transparent);
+}
+li.mr-reviewed li:not(.mr-reviewed) {
+  color: var(--mr-fg);
+}
+.mr-block {
+  transition: opacity 0.15s;
+}
+.mr-flash {
+  outline: 2px solid var(--mr-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.mr-dot {
+  position: absolute;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid var(--vscode-checkbox-border, var(--mr-muted));
+  background: var(--vscode-checkbox-background, transparent);
+  color: var(--vscode-button-foreground, #fff);
+  opacity: 0.5;
+  transition: opacity 0.12s;
+}
+.mr-dot:hover,
+.mr-dot:focus-visible {
+  opacity: 1;
+}
+.mr-dot svg {
+  width: 11px;
+  height: 11px;
+}
+.mr-dot-reviewed {
+  border-color: var(--mr-reviewed);
+  background: var(--mr-reviewed);
+  opacity: 0.85;
+}
+.mr-dot-changed {
+  opacity: 0.8;
+}
+.mr-bar {
+  position: absolute;
+  right: 4px;
+  width: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
+  cursor: pointer;
+  transition: width 0.1s, right 0.1s;
+}
+.mr-bar-added {
+  background: var(--vscode-editorGutter-addedBackground, #487e02);
+}
+.mr-bar:hover,
+.mr-bar-open {
+  right: 3px;
+  width: 5px;
+}
+.mr-bar:hover {
+  background: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
+}
+.mr-bar-added:hover {
+  background: var(--vscode-editorGutter-addedBackground, #487e02);
+}
+
+.mr-section {
+  margin-left: 10px;
+  font-size: 11px;
+  font-weight: normal;
+  vertical-align: middle;
+  opacity: 0;
+}
+h1:hover > .mr-section,
+h2:hover > .mr-section,
+h3:hover > .mr-section,
+h4:hover > .mr-section,
+h5:hover > .mr-section,
+h6:hover > .mr-section {
+  opacity: 1;
+}
+
+.mr-diff {
+  margin: 6px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--mr-changed);
+  border-radius: 4px;
+  background: var(--mr-card);
+  opacity: 1;
+  color: var(--mr-fg);
+}
+.mr-diff-body {
+  margin: 0 0 6px;
+  padding: 0;
+  white-space: pre-wrap;
+  background: none;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+}
+.mr-diff ins {
+  text-decoration: none;
+  background: var(--vscode-diffEditor-insertedTextBackground, rgba(155, 185, 85, 0.3));
+}
+.mr-diff del {
+  background: var(--vscode-diffEditor-removedTextBackground, rgba(255, 0, 0, 0.25));
+}
+
+/* ---------- comments */
+
+mark.mr-hl {
+  color: inherit;
+  background: var(--mr-hl);
+  border-bottom: 2px solid rgba(255, 200, 0, 0.7);
+  cursor: pointer;
+}
+mark.mr-hl.mr-active {
+  background: var(--mr-hl-active);
+}
+.mr-anchor {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: 0 2px;
+  vertical-align: -3px;
+  background: rgb(230, 180, 40);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2.75h10c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H8.6L5.5 13.6v-2.35H3c-.69 0-1.25-.56-1.25-1.25V4c0-.69.56-1.25 1.25-1.25z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2.75h10c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H8.6L5.5 13.6v-2.35H3c-.69 0-1.25-.56-1.25-1.25V4c0-.69.56-1.25 1.25-1.25z' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
+}
+.mr-anchor.mr-active {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2.75h10c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H8.6L5.5 13.6v-2.35H3c-.69 0-1.25-.56-1.25-1.25V4c0-.69.56-1.25 1.25-1.25z' fill='black' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2.75h10c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H8.6L5.5 13.6v-2.35H3c-.69 0-1.25-.56-1.25-1.25V4c0-.69.56-1.25 1.25-1.25z' fill='black' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.mr-card {
+  position: absolute;
+  left: 0;
+  right: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid var(--mr-border);
+  border-radius: 6px;
+  background: var(--mr-card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.mr-card.mr-active {
+  border-color: var(--mr-accent);
+}
+.mr-card.mr-awaiting {
+  border-left: 3px solid var(--mr-turn);
+}
+.mr-card-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--mr-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.mr-turn {
+  width: 8px;
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--mr-turn);
+}
+.mr-quote {
+  margin-bottom: 6px;
+  padding-left: 6px;
+  border-left: 2px solid rgba(255, 200, 0, 0.7);
+  color: var(--mr-muted);
+  max-height: 3.2em;
+  overflow: hidden;
+}
+.mr-entry + .mr-entry {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--mr-border);
+}
+.mr-author {
+  font-weight: 600;
+}
+.mr-agent .mr-author {
+  color: var(--mr-accent);
+}
+.mr-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.mr-body code,
+.mr-quote code {
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.95em;
+}
+.mr-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.mr-hint {
+  margin-right: auto;
+  color: var(--mr-muted);
+  font-size: 11px;
+}
+
+.mr-composer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px;
+  font: inherit;
+  font-size: 12px;
+  resize: vertical;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--mr-border));
+  border-radius: 4px;
+}
+.mr-composer textarea:focus {
+  outline: 1px solid var(--mr-accent);
+}
+
+.mr-pop {
+  position: absolute;
+  z-index: 20;
+}
+.mr-pop-open {
+  width: 320px;
+  padding: 8px;
+  border: 1px solid var(--mr-border);
+  border-radius: 6px;
+  background: var(--mr-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.mr-card {
+  cursor: pointer;
+}
+.mr-card:focus-visible {
+  outline: 1px solid var(--mr-accent);
+}
+.mr-card.mr-open {
+  z-index: 2;
+  cursor: default;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+.mr-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mr-clamp .mr-author {
+  margin-right: 2px;
+}
+.mr-author {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mr-clamp .mr-author {
+  display: inline;
+}
+button.mr-edit {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--mr-muted);
+  font-size: 11px;
+  font-weight: normal;
+}
+button.mr-edit:hover {
+  color: var(--mr-fg);
+}
+.mr-body a {
+  color: var(--vscode-textLink-foreground);
+}
+
+.mr-block.mr-active {
+  border-radius: 3px;
+  background: rgba(255, 200, 0, 0.16);
+  box-shadow: 0 0 0 4px rgba(255, 200, 0, 0.16);
+  opacity: 1;
+  color: var(--mr-fg);
+}
+.mr-card > .mr-composer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mr-border);
+}

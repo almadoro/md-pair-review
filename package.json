@@ -1,0 +1,104 @@
+{
+  "name": "md-review",
+  "displayName": "MD Review",
+  "description": "Review Markdown in a preview: comment on what you read, mark what you've reviewed, and see what changed since.",
+  "version": "0.1.0",
+  "publisher": "almadoro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/almadoro/md-review"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:mdReview.review"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mdReview.openReview",
+        "title": "Open Review Preview",
+        "category": "MD Review",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "mdReview.openReviewToSide",
+        "title": "Open Review Preview to the Side",
+        "category": "MD Review",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "mdReview.resetReview",
+        "title": "Forget Review State of This File",
+        "category": "MD Review"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdReview.openReview",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdReview.openReview",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i"
+        },
+        {
+          "command": "mdReview.openReviewToSide",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mdReview.openReview",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
+        },
+        {
+          "command": "mdReview.openReviewToSide",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
+        },
+        {
+          "command": "mdReview.resetReview",
+          "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MD Review",
+      "properties": {
+        "mdReview.scrollSync": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scroll the review preview and the editor together."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "package": "pnpm build && vsce package --no-dependencies --skip-license --readme-path docs/extension.md"
+  },
+  "dependencies": {
+    "diff": "^9.0.0",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.1"
+  },
+  "packageManager": "pnpm@11.1.3"
+}
