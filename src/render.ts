@@ -39,14 +39,14 @@ const commentMd = new MarkdownIt({ linkify: true });
 
 /** A comment's text as HTML: inline Markdown, no raw HTML. */
 export const commentHtml = (body: string) => commentMd.renderInline(body);
-md.inline.ruler.before("text", "md_review", (state, silent) => {
+md.inline.ruler.before("text", "pair_review", (state, silent) => {
   if (state.src.charCodeAt(state.pos) !== 0x7b || state.src.charCodeAt(state.pos + 1) !== 0xe000) return false;
   const end = state.src.indexOf("}", state.pos);
-  if (!silent) state.push("md_review", "", 0).content = state.src.slice(state.pos + 2, end);
+  if (!silent) state.push("pair_review", "", 0).content = state.src.slice(state.pos + 2, end);
   state.pos = end + 1;
   return true;
 });
-md.renderer.rules.md_review = (tokens, idx) => placeholderHtml(tokens[idx]!.content);
+md.renderer.rules.pair_review = (tokens, idx) => placeholderHtml(tokens[idx]!.content);
 for (const name of ["fence", "code_block", "html_block"] as const) {
   const original = md.renderer.rules[name]!;
   md.renderer.rules[name] = (tokens, idx, options, env, self) => {

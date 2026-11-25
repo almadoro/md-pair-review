@@ -6,7 +6,7 @@ import * as edits from "./edits";
 import { commentHtml, render, type Rendered } from "./render";
 import { computeStates, nextSnapshot, type BlockState, type ReviewStore } from "./review-state";
 
-export const VIEW_TYPE = "mdReview.review";
+export const VIEW_TYPE = "mdPairReview.review";
 
 /** `version` is the document version of the render the reviewer acted on; `draft` names the text box a comment came from. */
 type FromWebview =
@@ -116,7 +116,7 @@ export class ReviewPanel {
 <body>
 <div id="toolbar"></div>
 <div id="page"><div id="gutter"></div><div id="content" class="markdown-body"></div><div id="margin"></div></div>
-<script nonce="${nonce}">window.MD_REVIEW_URI = ${JSON.stringify(this.uri.toString())};</script>
+<script nonce="${nonce}">window.PAIR_REVIEW_URI = ${JSON.stringify(this.uri.toString())};</script>
 <script nonce="${nonce}" src="${asset("dist", "preview.js")}"></script>
 </body>
 </html>`;
@@ -195,7 +195,7 @@ export class ReviewPanel {
       case "reveal":
         return this.revealInEditor(m.line, true);
       case "scrolled":
-        if (vscode.workspace.getConfiguration("mdReview").get("scrollSync")) await this.revealInEditor(m.line, false);
+        if (vscode.workspace.getConfiguration("mdPairReview").get("scrollSync")) await this.revealInEditor(m.line, false);
         return;
       case "openLink":
         return this.openLink(m.href);
@@ -246,7 +246,7 @@ export class ReviewPanel {
 
   editorScrolled(editor: vscode.TextEditor): void {
     if (Date.now() < this.ignoreEditorScrollUntil) return;
-    if (!vscode.workspace.getConfiguration("mdReview").get("scrollSync")) return;
+    if (!vscode.workspace.getConfiguration("mdPairReview").get("scrollSync")) return;
     const line = editor.visibleRanges[0]?.start.line;
     if (line !== undefined) void this.panel.webview.postMessage({ type: "scrollTo", line });
   }

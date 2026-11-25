@@ -13,10 +13,10 @@ export function activate(context: vscode.ExtensionContext): void {
   };
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("mdReview.openReview", (uri?: vscode.Uri) => open(uri, false)),
-    vscode.commands.registerCommand("mdReview.openReviewToSide", (uri?: vscode.Uri) => open(uri, true)),
+    vscode.commands.registerCommand("mdPairReview.openReview", (uri?: vscode.Uri) => open(uri, false)),
+    vscode.commands.registerCommand("mdPairReview.openReviewToSide", (uri?: vscode.Uri) => open(uri, true)),
 
-    vscode.commands.registerCommand("mdReview.resetReview", async (uri?: vscode.Uri) => {
+    vscode.commands.registerCommand("mdPairReview.resetReview", async (uri?: vscode.Uri) => {
       const target = targetUri(uri);
       if (!target) return;
       store.delete(target.toString());

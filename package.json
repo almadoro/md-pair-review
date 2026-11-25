@@ -1,13 +1,14 @@
 {
-  "name": "md-review",
-  "displayName": "MD Review",
+  "name": "md-pair-review",
+  "displayName": "Markdown Pair Review",
   "description": "Review Markdown in a preview: comment on what you read, mark what you've reviewed, and see what changed since.",
   "version": "0.1.0",
   "publisher": "almadoro",
+  "license": "MIT",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/almadoro/md-review"
+    "url": "https://github.com/almadoro/md-pair-review"
   },
   "engines": {
     "vscode": "^1.100.0"
@@ -17,65 +18,65 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onWebviewPanel:mdReview.review"
+    "onWebviewPanel:mdPairReview.review"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "mdReview.openReview",
+        "command": "mdPairReview.openReview",
         "title": "Open Review Preview",
-        "category": "MD Review",
+        "category": "Markdown Pair Review",
         "icon": "$(comment-discussion)"
       },
       {
-        "command": "mdReview.openReviewToSide",
+        "command": "mdPairReview.openReviewToSide",
         "title": "Open Review Preview to the Side",
-        "category": "MD Review",
+        "category": "Markdown Pair Review",
         "icon": "$(split-horizontal)"
       },
       {
-        "command": "mdReview.resetReview",
+        "command": "mdPairReview.resetReview",
         "title": "Forget Review State of This File",
-        "category": "MD Review"
+        "category": "Markdown Pair Review"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "mdReview.openReview",
+          "command": "mdPairReview.openReview",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "mdReview.openReview",
+          "command": "mdPairReview.openReview",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i"
         },
         {
-          "command": "mdReview.openReviewToSide",
+          "command": "mdPairReview.openReviewToSide",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i"
         }
       ],
       "commandPalette": [
         {
-          "command": "mdReview.openReview",
+          "command": "mdPairReview.openReview",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
         },
         {
-          "command": "mdReview.openReviewToSide",
+          "command": "mdPairReview.openReviewToSide",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
         },
         {
-          "command": "mdReview.resetReview",
+          "command": "mdPairReview.resetReview",
           "when": "resourceExtname =~ /^\\.(md|markdown|mdx)$/i || editorLangId == markdown"
         }
       ]
     },
     "configuration": {
-      "title": "MD Review",
+      "title": "Markdown Pair Review",
       "properties": {
-        "mdReview.scrollSync": {
+        "mdPairReview.scrollSync": {
           "type": "boolean",
           "default": true,
           "description": "Scroll the review preview and the editor together."
@@ -87,7 +88,7 @@
     "build": "node esbuild.mjs",
     "typecheck": "tsc",
     "test": "vitest run",
-    "package": "pnpm build && vsce package --no-dependencies --skip-license --readme-path docs/extension.md"
+    "package": "pnpm build && vsce package --no-dependencies --readme-path docs/extension.md"
   },
   "dependencies": {
     "diff": "^9.0.0",

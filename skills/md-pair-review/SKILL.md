@@ -1,5 +1,5 @@
 ---
-name: md-review
+name: md-pair-review
 description: Address the review comments a person left in a Markdown file (CriticMarkup threads like {==text==}{>>comment<<}) - make each requested change, reply in the thread, and leave resolving to the person. Use when asked to address, apply, process or answer the comments in a .md file.
 ---
 

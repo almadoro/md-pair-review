@@ -1,4 +1,4 @@
-# MD Review
+# Markdown Pair Review
 
 Review Markdown with an AI agent: read the file in a preview, comment on what you read, and let the agent address the comments in the file.
 
@@ -6,7 +6,7 @@ Comments are [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit
 
 ## A review round
 
-1. Open a `.md` file and run **MD Review: Open Review Preview**, or click its button in the editor's title bar. (**…to the Side** opens it next to the editor.)
+1. Open a `.md` file and run **Markdown Pair Review: Open Review Preview**, or click its button in the editor's title bar. (**…to the Side** opens it next to the editor.)
 2. In the preview:
    - **Comment:** select text, then click **Comment**. This writes `{==text==}{>>comment<<}` into the file.
    - **Mark reviewed:** tick the box next to a block. Shift-click a heading's box, or hover the heading, to mark its whole section.
@@ -18,4 +18,4 @@ Comments are [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit
 
 What you've marked is stored on your machine only, never in the file. Alt+click a block to open it in the editor.
 
-The agent needs the md-review skill to know the format. Install it with `npx skills add almadoro/md-review`.
+The agent needs the md-pair-review skill to know the format. Install it with `npx skills add almadoro/md-pair-review`.

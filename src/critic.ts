@@ -1,4 +1,4 @@
-// Finds comment threads (CriticMarkup) in a Markdown source. The format is in skills/md-review/SKILL.md.
+// Finds comment threads (CriticMarkup) in a Markdown source. The format is in skills/md-pair-review/SKILL.md.
 
 export type Comment = {
   start: number;

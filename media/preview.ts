@@ -3,7 +3,7 @@
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void; setState(state: unknown): void };
 declare global {
   interface Window {
-    MD_REVIEW_URI: string;
+    PAIR_REVIEW_URI: string;
   }
 }
 
@@ -25,7 +25,7 @@ const keyOf = (t: ThreadView) => `${t.quote ?? ""}\u0000${t.comments[0]?.body ??
 type ToWebview = RenderMessage | { type: "scrollTo"; line: number } | { type: "stale"; draft: string; body: string };
 
 const vscode = acquireVsCodeApi();
-vscode.setState({ uri: window.MD_REVIEW_URI });
+vscode.setState({ uri: window.PAIR_REVIEW_URI });
 
 const byId = (id: string) => document.getElementById(id)!;
 const toolbar = byId("toolbar");
