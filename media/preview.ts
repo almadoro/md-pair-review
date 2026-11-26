@@ -371,7 +371,7 @@ function threadCard(t: ThreadView): HTMLElement {
         placeCards();
       }),
     );
-  } else {
+  } else if (editing !== key) {
     const resolve = button("mr-primary", "Resolve", () => vscode.postMessage({ type: "resolve", version: data?.version, thread: t.id }));
     resolve.title = "Remove this comment from the file and keep the text";
     const actions = el("div", "mr-actions");
