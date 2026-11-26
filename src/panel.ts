@@ -15,6 +15,7 @@ type FromWebview =
   | { type: "addComment"; version: number; draft: string; block: number; text: string; occurrence: number; body: string }
   | { type: "reply"; version: number; draft: string; thread: number; body: string }
   | { type: "editComment"; version: number; draft: string; thread: number; index: number; body: string }
+  | { type: "deleteComment"; version: number; thread: number; index: number }
   | { type: "resolve"; version: number; thread: number }
   | { type: "reveal"; line: number }
   | { type: "scrolled"; line: number }
@@ -186,6 +187,12 @@ export class ReviewPanel {
           const comments = r.threads[m.thread]?.comments ?? [];
           const comment = comments[m.index];
           return comment?.author === "reviewer" && m.index === comments.length - 1 ? edits.editComment(comment, m.body) : undefined;
+        });
+      case "deleteComment":
+        return this.edit(m.version, undefined, (_, r) => {
+          const comments = r.threads[m.thread]?.comments ?? [];
+          const comment = comments[m.index];
+          return comment?.author === "reviewer" && m.index > 0 && m.index === comments.length - 1 ? edits.deleteComment(comment) : undefined;
         });
       case "resolve":
         return this.edit(m.version, undefined, (src, r) => {

@@ -121,6 +121,11 @@ export function editComment(comment: Comment, body: string): Replacement {
   return { start: comment.start, end: comment.end, text: `{>>${clean(body)}<<}` };
 }
 
+/** Removes a reply. Replies sit right after the comment before them, so nothing is left between the two. */
+export function deleteComment(comment: Comment): Replacement {
+  return { start: comment.start, end: comment.end, text: "" };
+}
+
 export function reply(thread: Thread, body: string): Replacement {
   return { start: thread.end, end: thread.end, text: `{>>${clean(body)}<<}` };
 }

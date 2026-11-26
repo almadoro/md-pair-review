@@ -350,12 +350,18 @@ function threadCard(t: ThreadView): HTMLElement {
       entry.append(el("div", "mr-body", c.html));
       // Only the last comment can change, and only if it's yours: a reply already answers the ones before it.
       if (c.author === "reviewer" && last) {
-        entry.querySelector(".mr-author")!.append(
+        const tools = el("span");
+        tools.append(
           button("mr-edit", "Edit", () => {
             editing = key;
             placeCards();
           }),
         );
+        // The first comment goes with Resolve.
+        if (i > 0) {
+          tools.append(button("mr-edit", "Delete", () => vscode.postMessage({ type: "deleteComment", version: data?.version, thread: t.id, index: i })));
+        }
+        entry.querySelector(".mr-author")!.append(tools);
       }
     }
     card.append(entry);

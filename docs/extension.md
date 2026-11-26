@@ -14,7 +14,7 @@ Comments are [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit
 4. Back in the preview:
    - Blocks the agent changed get a bar in the margin, like the editor's change bars. Click it to see what changed.
    - **Next ↓** (or `N`) jumps to what's left to review.
-   - **Resolve** removes a thread and keeps its text. **Reply** sends it back to the agent.
+   - **Resolve** removes a thread and keeps its text. **Reply** sends it back to the agent. **Delete** takes back your last reply.
 
 What you've marked is stored on your machine only, never in the file. Alt+click a block to open it in the editor.
 

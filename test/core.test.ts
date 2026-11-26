@@ -142,6 +142,11 @@ describe("replying, editing and resolving", () => {
     expect(apply(src, edits.reply(scan(src)[0]!, "more"))).toBe("{==b==}{>>c<<}{>>more<<} e");
   });
 
+  it("deletes a reply", () => {
+    const src = "{==b==}{>>c<<}{>>agent: d<<}{>>oops<<} e";
+    expect(apply(src, edits.deleteComment(scan(src)[0]!.comments[2]!))).toBe("{==b==}{>>c<<}{>>agent: d<<} e");
+  });
+
   it("keeps the highlighted text, and removes a comment's own line", () => {
     const src = "A {==b==}{>>c<<}{>>agent(done): d<<} e.\n\n{>>alone<<}\n\nNext.";
     const [highlighted, alone] = scan(src);
