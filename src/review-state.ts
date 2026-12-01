@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import type { Origin } from "./origins";
 
 /**
  * Every block of the file as of the reviewer's last mark, in order. `prev` is a changed block's text
@@ -74,8 +75,8 @@ export function nextSnapshot(current: Current[], states: BlockState[], marks: Ma
 export class ReviewStore {
   constructor(private readonly dir: string) {}
 
-  private file(key: string): string {
-    return path.join(this.dir, "reviews", `${createHash("sha1").update(key).digest("hex")}.json`);
+  private file(key: string, kind = "reviews"): string {
+    return path.join(this.dir, kind, `${createHash("sha1").update(key).digest("hex")}.json`);
   }
 
   load(key: string): Snapshot | undefined {
@@ -94,5 +95,26 @@ export class ReviewStore {
 
   delete(key: string): void {
     fs.rmSync(this.file(key), { force: true });
+  }
+
+  /** What each of the file's threads was first left on, in thread order. */
+  loadOrigins(key: string): Origin[] {
+    try {
+      const data = JSON.parse(fs.readFileSync(this.file(key, "origins"), "utf8")) as { version: number; origins: Origin[] };
+      const ok = (o: Origin) => typeof o?.body === "string" && typeof o.text === "string" && typeof o.highlighted === "boolean";
+      return data.version === 1 && Array.isArray(data.origins) && data.origins.every(ok) ? data.origins : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Never throws: without them the preview only loses what threads were first left on. */
+  saveOrigins(key: string, origins: Origin[]): void {
+    const file = this.file(key, "origins");
+    try {
+      if (!origins.length) return fs.rmSync(file, { force: true });
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify({ version: 1, origins }));
+    } catch {}
   }
 }

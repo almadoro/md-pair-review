@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scan, stripReview } from "../src/critic";
 import * as edits from "../src/edits";
+import { drift, originOf, runTogether, track } from "../src/origins";
 import { render } from "../src/render";
 import { computeStates, nextSnapshot } from "../src/review-state";
 
@@ -191,5 +192,53 @@ describe("review findings", () => {
 
   it("keeps a hard line break", () => {
     expect(comment("Line one  \nline two", "nowhere")).toBe('Line one {>>"nowhere": c<<}  \nline two');
+  });
+});
+
+describe("what a thread was left on", () => {
+  const origins = (src: string) => {
+    const { blocks, threads } = render(src);
+    return threads.map((t) => originOf(src, blocks, t));
+  };
+  /** What the threads of `after` show, having first been seen in `before`. */
+  const was = (before: string, after: string) => {
+    const now = origins(after);
+    return track(now, origins(before)).map((o, i) => drift(o, now[i]!));
+  };
+
+  it("is the highlighted text, or the block of a comment without one", () => {
+    expect(origins("# T\n\nSay {==five minutes==}{>>a<<} here.\n\n- one {>>b<<}\n  - nested")).toEqual([
+      { body: "a", text: "five minutes", highlighted: true },
+      { body: "b", text: "- one", highlighted: false },
+    ]);
+  });
+
+  it("is kept when the text is removed or rewritten", () => {
+    expect(was("Say {==five minutes==}{>>drop<<} here.", "Say {>>drop<<}{>>agent: done<<} here.")).toEqual([{ text: "five minutes", now: "" }]);
+    expect(was("Say {==five minutes==}{>>shorter<<} here.", "Say {==5 min==}{>>shorter<<}{>>agent: done<<} here.")).toEqual([
+      { text: "five minutes", now: "5 min" },
+    ]);
+    expect(was("Intro.\n\nOld text. {>>drop<<}", "Intro.\n\n{>>drop<<}{>>agent: done<<}")).toEqual([{ text: "Old text.", now: "" }]);
+    expect(was("Say {==five minutes==}{>>ok?<<} here.", "Say {==five minutes==}{>>ok?<<}{>>agent: yes<<} here.")).toEqual([undefined]);
+  });
+
+  it("finds threads that ran together when the text between them went", () => {
+    const before = "Keep {==this==}{>>why?<<} and then {==that==}{>>drop<<} too.";
+    const after = "Keep {==this==}{>>why?<<}{>>agent: because<<}{>>drop<<}{>>agent: done<<} too.";
+    const gaps = runTogether(scan(after), origins(before));
+    expect(gaps).toEqual([{ at: after.indexOf("{>>drop"), body: "drop" }]);
+    const fixed = after.slice(0, gaps[0]!.at) + " " + after.slice(gaps[0]!.at);
+    expect(runTogether(scan(fixed), origins(before))).toEqual([]);
+    expect(was(before, fixed)).toEqual([undefined, { text: "that", now: "" }]);
+    // A reply is no lost thread, even one that repeats another thread's comment.
+    expect(runTogether(scan("{==a==}{>>why?<<}{>>agent: x<<}{>>drop<<} {==that==}{>>drop<<}"), origins(before))).toEqual([]);
+    // Nor is one that repeats the comment of a thread that's gone from somewhere else.
+    const apart = "{==a==}{>>why?<<} b {==c==}{>>keep<<} d {==e==}{>>drop<<}";
+    expect(runTogether(scan("{==a==}{>>why?<<}{>>agent: x<<}{>>drop<<} b {==c==}{>>keep<<} d"), origins(apart))).toEqual([]);
+  });
+
+  it("tells threads with the same comment apart", () => {
+    const before = "A {==one==}{>>drop<<} b {==two==}{>>drop<<} c {==three==}{>>drop<<}";
+    expect(was(before, "A {>>drop<<} b {==two==}{>>drop<<} c {>>drop<<}")).toEqual([{ text: "one", now: "" }, undefined, { text: "three", now: "" }]);
   });
 });

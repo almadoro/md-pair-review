@@ -13,9 +13,11 @@ Comments are [CriticMarkup](https://github.com/CriticMarkup/CriticMarkup-toolkit
 3. Ask your agent to address the comments in the file. It edits the text and replies in each thread with `{>>agent: …<<}`.
 4. Back in the preview:
    - Blocks the agent changed get a bar in the margin, like the editor's change bars. Click it to see what changed.
+   - A thread whose text the agent removed or rewrote shows what you commented on. Open it to see removed text back in its place, struck through.
+   - If removing text made two threads run together, the preview puts a space back between them in the file.
    - **Next ↓** (or `N`) jumps to what's left to review.
    - **Resolve** removes a thread and keeps its text. **Reply** sends it back to the agent. **Delete** takes back your last reply.
 
-What you've marked is stored on your machine only, never in the file. Alt+click a block to open it in the editor.
+What you've marked, and the text each comment was first left on, are stored on your machine only, never in the file. Alt+click a block to open it in the editor.
 
 The agent needs the md-pair-review skill to know the format. Install it with `npx skills add almadoro/md-pair-review`.

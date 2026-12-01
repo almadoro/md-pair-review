@@ -22,7 +22,8 @@ A person reviewed a Markdown file and left comments in it. Make the changes they
    - If it asks for a change, make it, fix anything it makes wrong elsewhere, and say what you changed.
    - Otherwise, answer it, or say what you need if it's unclear or you disagree with it.
 4. Keep each thread where the reviewer will find it. If you rewrote highlighted text, keep the highlight around the new text. If you deleted it, keep the comments there without the highlight.
-5. Replies can use inline Markdown (code, bold, links), but no blank lines and never the closing `<<}`, even inside code.
-6. Check that every thread that needed you now ends with your reply.
-7. Report how many threads you addressed and what's left for the reviewer to follow up.
+5. Keep threads apart. If removing text leaves two threads touching, as in `{>>one<<}{>>agent: …<<}{>>another<<}`, put a space between them, or the second reads as replies to the first.
+6. Replies can use inline Markdown (code, bold, links), but no blank lines and never the closing `<<}`, even inside code.
+7. Check that every thread that needed you now ends with your reply.
+8. Report how many threads you addressed and what's left for the reviewer to follow up.
 

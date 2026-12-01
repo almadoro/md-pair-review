@@ -8,9 +8,11 @@ declare global {
 }
 
 type State = "reviewed" | "changed" | "unreviewed" | "none";
-type BlockView = { id: number; hash: string; line: number; state: State; diff?: { value: string; added?: boolean; removed?: boolean }[] };
+type BlockView = { id: number; hash: string; line: number; state: State; diff?: Diff };
+type Diff = { value: string; added?: boolean; removed?: boolean }[];
 type CommentView = { author: "reviewer" | "agent"; body: string; html: string };
-type ThreadView = { id: number; quote?: string; comments: CommentView[]; awaiting: boolean };
+/** `was` is the text a thread was left on, once that's gone (no `diff`) or rewritten. */
+type ThreadView = { id: number; quote?: string; was?: { text: string; diff?: Diff }; comments: CommentView[]; awaiting: boolean };
 type RenderMessage = {
   type: "render";
   version: number;
@@ -19,8 +21,8 @@ type RenderMessage = {
   sections: Record<string, number[]>;
   threads: ThreadView[];
 };
-/** What identifies a thread across renders: its highlighted text and first comment. */
-const keyOf = (t: ThreadView) => `${t.quote ?? ""}\u0000${t.comments[0]?.body ?? ""}`;
+/** What identifies a thread across renders: the text it was left on and its first comment. */
+const keyOf = (t: ThreadView) => `${t.was?.text ?? t.quote ?? ""}\u0000${t.comments[0]?.body ?? ""}`;
 
 type ToWebview = RenderMessage | { type: "scrollTo"; line: number } | { type: "stale"; draft: string; body: string };
 
@@ -51,6 +53,7 @@ const CHECK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 8
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const withCode = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const diffHtml = (diff: Diff) => diff.map((p) => (p.added ? `<ins>${esc(p.value)}</ins>` : p.removed ? `<del>${esc(p.value)}</del>` : esc(p.value))).join("");
 const blockEl = (id: number) => content.querySelector<HTMLElement>(`[data-b="${id}"]`);
 const anchorEl = (id: number) => content.querySelector<HTMLElement>(`[data-t="${id}"]`);
 const topOf = (e: Element) => e.getBoundingClientRect().top - page.getBoundingClientRect().top;
@@ -166,11 +169,7 @@ function decorate(m: RenderMessage): void {
 }
 
 function diffBox(b: BlockView): HTMLElement {
-  const body = el(
-    "pre",
-    "mr-diff-body",
-    b.diff!.map((p) => (p.added ? `<ins>${esc(p.value)}</ins>` : p.removed ? `<del>${esc(p.value)}</del>` : esc(p.value))).join(""),
-  );
+  const body = el("pre", "mr-diff-body", diffHtml(b.diff!));
   const added = b.diff!.every((p) => p.added);
   const actions = el("div", "mr-actions");
   actions.append(
@@ -269,6 +268,8 @@ function layout(): void {
 
 /** Cards sit next to their text and stack downwards. The open one stays by its text and pushes those above it up. */
 function placeCards(): void {
+  const focused = document.activeElement instanceof HTMLElement && document.activeElement.matches(".mr-card") ? document.activeElement.dataset.t : undefined;
+  showGhost();
   margin.replaceChildren();
   const cards = threads()
     .map((t) => {
@@ -290,6 +291,36 @@ function placeCards(): void {
   const last = cards.length - 1;
   page.style.minHeight = last >= 0 ? `${ys[last]! + cards[last]!.height + 40}px` : "";
   setActive(activeThread);
+  if (focused) margin.querySelector<HTMLElement>(`[data-t="${focused}"]`)?.focus({ preventScroll: true });
+}
+
+/** While a thread on removed text is open, that text shows again where it was, struck through. */
+function showGhost(): void {
+  for (const g of content.querySelectorAll(".mr-ghost")) g.remove();
+  const t = threads().find((t) => keyOf(t) === expanded);
+  const anchor = t && anchorEl(t.id);
+  if (!t?.was || t.was.diff || !anchor?.classList.contains("mr-anchor")) return;
+  const ghost = el("del", "mr-ghost", withCode(t.was.text));
+  ghost.dataset.t = String(t.id);
+  anchor.after(ghost);
+}
+
+/** The text a thread was left on, for when the page no longer shows it. */
+function wasBox(t: ThreadView, open: boolean): HTMLElement {
+  const { text, diff } = t.was!;
+  const box = el("div", `mr-was${diff ? "" : " mr-was-removed"}`);
+  if (!open) {
+    box.classList.add("mr-was-line");
+    box.textContent = text;
+    box.title = diff ? "Changed since you commented" : "Removed since you commented";
+    return box;
+  }
+  box.append(
+    el("div", "mr-was-label", diff ? "Changed since you commented" : "Removed since you commented"),
+    // The old text alone, with what's gone from it marked: the page shows the new one.
+    el("div", "mr-was-text", diff ? diffHtml(diff.filter((p) => !p.added)) : withCode(text)),
+  );
+  return box;
 }
 
 function expand(t: ThreadView | undefined): void {
@@ -325,12 +356,14 @@ function threadCard(t: ThreadView): HTMLElement {
   card.addEventListener("mousedown", (e) => e.stopPropagation());
 
   if (!open) {
+    if (t.was) card.append(wasBox(t, false));
     const last = t.comments[t.comments.length - 1]!;
     card.append(el("div", `mr-entry mr-${last.author} mr-clamp`, `<span class="mr-author">${author(last)}:</span> ${last.html}`));
     return card;
   }
 
-  if (t.quote) card.append(el("div", "mr-quote", withCode(t.quote)));
+  if (t.was) card.append(wasBox(t, true));
+  else if (t.quote) card.append(el("div", "mr-quote", withCode(t.quote)));
   t.comments.forEach((c, i) => {
     const entry = el("div", `mr-entry mr-${c.author}`, `<div class="mr-author">${author(c)}</div>`);
     const last = i === t.comments.length - 1;

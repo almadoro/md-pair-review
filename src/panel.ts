@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import type { Thread } from "./critic";
 import * as edits from "./edits";
+import { drift, originOf, runTogether, track, type Origin } from "./origins";
 import { commentHtml, render, type Rendered } from "./render";
 import { computeStates, nextSnapshot, type BlockState, type ReviewStore } from "./review-state";
 
@@ -22,11 +23,14 @@ type FromWebview =
   | { type: "openLink"; href: string }
   | { type: "reset" };
 
-function threadView(src: string, t: Thread) {
+function threadView(src: string, t: Thread, origin: Origin, now: Origin) {
   const last = t.comments[t.comments.length - 1];
+  const was = drift(origin, now);
   return {
     id: t.id,
     quote: t.highlight ? src.slice(t.highlight.textStart, t.highlight.textEnd) : undefined,
+    // What the thread was left on, if that was removed (no diff) or rewritten since.
+    was: was && { text: was.text, diff: was.now ? diffWordsWithSpace(was.text, was.now) : undefined },
     comments: t.comments.map((c) => ({ author: c.author, body: c.body, html: commentHtml(c.body) })),
     awaiting: last?.author === "agent",
   };
@@ -37,6 +41,10 @@ export class ReviewPanel {
 
   private rendered?: Rendered;
   private states: BlockState[] = [];
+  private origins: Origin[] = [];
+  /** First comments of the threads separated so far: each only once, so undoing it sticks. */
+  private readonly separated = new Set<string>();
+  private separating = false;
   private version = -1;
   private timer?: NodeJS.Timeout;
   private ignoreEditorScrollUntil = 0;
@@ -141,8 +149,17 @@ export class ReviewPanel {
     const src = doc.getText();
     const rendered = render(src);
     const states = computeStates(rendered.blocks, this.store.load(this.key()));
+    const known = this.store.loadOrigins(this.key());
+    // Until the file is repaired the origins stay as they are, so the thread that comes back finds its own.
+    if (this.separating) return;
+    const gaps = runTogether(rendered.threads, known).filter((g) => !this.separated.has(g.body));
+    if (gaps.length && (await this.separate(doc, gaps))) return;
+    const now = rendered.threads.map((t) => originOf(src, rendered.blocks, t));
+    const origins = track(now, known);
+    if (JSON.stringify(origins) !== JSON.stringify(known)) this.store.saveOrigins(this.key(), origins);
     this.rendered = rendered;
     this.states = states;
+    this.origins = origins;
     this.version = doc.version;
 
     await this.panel.webview.postMessage({
@@ -154,7 +171,7 @@ export class ReviewPanel {
         return { id: b.id, hash: b.hash, line: b.start, state: s.state, diff: s.state === "changed" ? diffWordsWithSpace(s.prev ?? "", b.text) : undefined };
       }),
       sections: rendered.sections,
-      threads: rendered.threads.map((t) => threadView(src, t)),
+      threads: rendered.threads.map((t, i) => threadView(src, t, origins[i]!, now[i]!)),
     });
   }
 
@@ -173,32 +190,37 @@ export class ReviewPanel {
         this.store.delete(this.key());
         return this.update();
       case "addComment":
-        return this.edit(m.version, m, (src, r) => {
+        return void this.edit(m.version, m, (src, r) => {
           const block = r.blocks[m.block];
           return block && edits.commentOnSelection(src, block, m.text, m.occurrence, m.body);
         });
       case "reply":
-        return this.edit(m.version, m, (_, r) => {
+        return void this.edit(m.version, m, (_, r) => {
           const thread = r.threads[m.thread];
           return thread && edits.reply(thread, m.body);
         });
       case "editComment":
-        return this.edit(m.version, m, (_, r) => {
+        return void this.edit(m.version, m, (_, r) => {
           const comments = r.threads[m.thread]?.comments ?? [];
           const comment = comments[m.index];
           return comment?.author === "reviewer" && m.index === comments.length - 1 ? edits.editComment(comment, m.body) : undefined;
         });
       case "deleteComment":
-        return this.edit(m.version, undefined, (_, r) => {
+        return void this.edit(m.version, undefined, (_, r) => {
           const comments = r.threads[m.thread]?.comments ?? [];
           const comment = comments[m.index];
           return comment?.author === "reviewer" && m.index > 0 && m.index === comments.length - 1 ? edits.deleteComment(comment) : undefined;
         });
-      case "resolve":
-        return this.edit(m.version, undefined, (src, r) => {
+      case "resolve": {
+        const origins = this.origins;
+        const resolved = await this.edit(m.version, undefined, (src, r) => {
           const thread = r.threads[m.thread];
           return thread && edits.resolve(src, thread);
         });
+        // Forget what it was on, or a thread with the same comment would take that for its own.
+        if (resolved) this.store.saveOrigins(this.key(), origins.filter((_, i) => i !== m.thread));
+        return;
+      }
       case "reveal":
         return this.revealInEditor(m.line, true);
       case "scrolled":
@@ -217,22 +239,47 @@ export class ReviewPanel {
     version: number,
     draft: { draft: string; body: string } | undefined,
     make: (src: string, rendered: Rendered) => edits.Replacement | undefined,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const doc = await this.document();
     if (!this.rendered || version !== this.version || doc.version !== this.version) {
       if (draft) {
         void this.panel.webview.postMessage({ type: "stale", draft: draft.draft, body: draft.body });
         void vscode.window.showWarningMessage("The file changed before your comment was saved. Your text is back in its box: send it again.");
       }
-      return this.update();
+      await this.update();
+      return false;
     }
     const r = make(doc.getText(), this.rendered);
-    if (!r) return;
+    if (!r) return false;
     // Save so an agent reading the file sees the comment, but never save edits the user hasn't saved themselves.
     const unsaved = doc.isDirty;
     const edit = new vscode.WorkspaceEdit();
     edit.replace(doc.uri, new vscode.Range(doc.positionAt(r.start), doc.positionAt(r.end)), r.text);
-    if ((await vscode.workspace.applyEdit(edit)) && !unsaved) await doc.save();
+    if (!(await vscode.workspace.applyEdit(edit))) return false;
+    if (!unsaved) await doc.save();
+    return true;
+  }
+
+  /** Puts back the space between threads that ran together, in the file, so the agent reads them as two as well. */
+  private async separate(doc: vscode.TextDocument, gaps: { at: number; body: string }[]): Promise<boolean> {
+    const unsaved = doc.isDirty;
+    const edit = new vscode.WorkspaceEdit();
+    for (const g of gaps) {
+      edit.insert(doc.uri, doc.positionAt(g.at), " ");
+      this.separated.add(g.body);
+    }
+    // No other update may run on the text from before this edit: its offsets would be off.
+    this.separating = true;
+    try {
+      if (!(await vscode.workspace.applyEdit(edit))) return false;
+      // A save can be refused, if the file changed on disk again: the space then stays in the editor, unsaved.
+      if (!unsaved) await Promise.resolve(doc.save()).catch(() => false);
+    } finally {
+      this.separating = false;
+    }
+    vscode.window.setStatusBarMessage("Markdown Pair Review: separated threads that had run together", 6000);
+    this.scheduleUpdate();
+    return true;
   }
 
   private async revealInEditor(line: number, focus: boolean): Promise<void> {
