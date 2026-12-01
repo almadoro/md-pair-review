@@ -139,7 +139,16 @@ export function resolve(src: string, thread: Thread): Replacement {
   const next = src.indexOf("\n", thread.end);
   const alone = !src.slice(lineStart, thread.start).trim() && !src.slice(thread.end, next < 0 ? src.length : next).trim();
   if (!alone) {
-    return { start: src[thread.start - 1] === " " ? thread.start - 1 : thread.start, end: thread.end, text: "" };
+    // One of the spaces around it goes too, but never the one a list, quote or heading marker needs, nor the only one between two words.
+    const prefix = src.slice(lineStart, thread.start);
+    const rest = src.slice(thread.end);
+    if (!prefix || /^(?:[ \t>]*(?:[-*+]|\d+[.)]|#{1,6}))*[ \t>]* $/.test(prefix)) {
+      if (rest[0] === " ") return { start: thread.start, end: thread.end + 1, text: "" };
+      return { start: prefix && /^\r?(?:\n|$)/.test(rest) ? thread.start - 1 : thread.start, end: thread.end, text: "" };
+    }
+    // A word comes next, maybe behind an opening quote or emphasis. A closing one, or punctuation, takes no space before it.
+    const word = /^[*_~"']*(?:[\p{L}\p{N}(\[{`<“‘]|\\[^\r\n])/u.test(rest);
+    return { start: src[thread.start - 1] === " " && !word ? thread.start - 1 : thread.start, end: thread.end, text: "" };
   }
   let start = lineStart;
   let end = next < 0 ? src.length : next + 1;

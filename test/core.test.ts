@@ -160,6 +160,29 @@ describe("replying, editing and resolving", () => {
     expect(apply(src, edits.resolve(src, scan(src)[0]!))).toBe("Para one.\n\nPara two.");
   });
 
+  it("keeps the space a list marker needs, and the one between two words", () => {
+    const resolved = (src: string) => apply(src, edits.resolve(src, scan(src)[0]!));
+    expect(resolved("- one\n- {>>c<<}{>>agent: d<<}Two\n- three")).toBe("- one\n- Two\n- three");
+    expect(resolved("- one\n- {>>c<<} Two")).toBe("- one\n- Two");
+    expect(resolved("1. {>>c<<}Two")).toBe("1. Two");
+    expect(resolved("  > {>>c<<}Two")).toBe("  > Two");
+    expect(resolved("- one {>>c<<}\n- two")).toBe("- one\n- two");
+    expect(resolved("Keep {>>c<<}this and that.")).toBe("Keep this and that.");
+    expect(resolved("Keep this {>>c<<}, and that.")).toBe("Keep this, and that.");
+    expect(resolved("- - {>>c<<}. note")).toBe("- - . note");
+    expect(resolved("para\n{>>c<<} Two")).toBe("para\nTwo");
+    expect(resolved("- {>>c<<}\n- two")).toBe("-\n- two");
+  });
+
+  it("leaves no space before what closes a phrase", () => {
+    const resolved = (src: string) => apply(src, edits.resolve(src, scan(src)[0]!));
+    expect(resolved("**bold {>>c<<}** rest")).toBe("**bold** rest");
+    expect(resolved("Keep {>>c<<}*this* too")).toBe("Keep *this* too");
+    expect(resolved('He said "go {>>c<<}" ok')).toBe('He said "go" ok');
+    expect(resolved("a {>>c<<}— b")).toBe("a— b");
+    expect(resolved("line one {>>c<<}\\\nline two")).toBe("line one\\\nline two");
+  });
+
   it("strips review markup for the reviewed text", () => {
     expect(stripReview("A {==b==}{>>c<<} d {>>e<<}")).toBe("A b d");
   });
